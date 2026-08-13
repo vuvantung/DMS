@@ -1,0 +1,410 @@
+---
+description: Architecture rules for the DMS application. Defines Clean Architecture, Modular Monolith, project dependencies and feature organization.
+globs:
+alwaysApply: true
+---
+
+# DMS - Architecture Rules
+
+## 1. Architecture Style
+
+DMS uses:
+
+- Clean Architecture
+- Modular Monolith
+- Feature-based architecture
+- Dependency Injection
+- Domain-driven design principles where useful
+
+The initial system is a single deployable backend.
+
+Do NOT implement microservices.
+
+---
+
+# 2. Solution Structure
+
+The expected solution structure is:
+
+DMS.sln
+
+src/
+└── Backend/
+    ├── DMS.Api/
+    ├── DMS.Application/
+    ├── DMS.Domain/
+    ├── DMS.Infrastructure/
+    ├── DMS.Persistence/
+    └── DMS.Shared/
+
+src/
+└── Frontend/
+    └── dms-web/
+
+tests/
+├── DMS.UnitTests/
+└── DMS.IntegrationTests/
+
+The Cursor Agent should create these projects.
+
+The developer should NOT manually create all projects unless necessary.
+
+---
+
+# 3. Dependency Direction
+
+The dependency direction must be:
+
+DMS.Api
+    ↓
+DMS.Application
+    ↓
+DMS.Domain
+
+DMS.Infrastructure
+    ↓
+DMS.Application
+    ↓
+DMS.Domain
+
+DMS.Persistence
+    ↓
+DMS.Application
+    ↓
+DMS.Domain
+
+DMS.Domain must remain independent.
+
+---
+
+# 4. Domain Layer
+
+DMS.Domain contains:
+
+- Entities
+- Value Objects
+- Domain rules
+- Domain exceptions
+- Domain constants
+- Domain interfaces when appropriate
+
+DMS.Domain MUST NOT depend on:
+
+- ASP.NET Core
+- Entity Framework Core
+- SQL Server
+- React
+- TypeScript
+- Python
+- Ollama
+- HTTP
+- File system
+- External APIs
+
+The Domain layer must remain framework-independent.
+
+---
+
+# 5. Application Layer
+
+DMS.Application contains application use cases.
+
+Organize code by feature.
+
+Example:
+
+DMS.Application/
+└── Features/
+    ├── Authentication/
+    ├── Users/
+    ├── Roles/
+    ├── Permissions/
+    ├── Organization/
+    ├── Navigation/
+    └── Audit/
+
+Each feature should contain its own use cases.
+
+Example:
+
+Authentication/
+└── Login/
+    ├── LoginCommand.cs
+    ├── LoginCommandHandler.cs
+    ├── LoginRequest.cs
+    ├── LoginResponse.cs
+    └── LoginValidator.cs
+
+Do not create one giant Services folder.
+
+---
+
+# 6. API Layer
+
+DMS.Api is responsible for:
+
+- HTTP
+- Routing
+- Controllers
+- Authentication middleware
+- Authorization
+- Exception handling
+- Dependency Injection
+- API configuration
+- API versioning when required
+
+Controllers must remain thin.
+
+Controllers should:
+
+1. Receive HTTP request.
+2. Perform HTTP-level validation.
+3. Call Application use case.
+4. Return HTTP response.
+
+Controllers must NOT contain business logic.
+
+---
+
+# 7. Infrastructure Layer
+
+DMS.Infrastructure contains implementations of external services.
+
+Examples:
+
+- Authentication services
+- Password hashing
+- Token services
+- Email
+- File storage
+- External APIs
+- Logging
+- Caching
+- Security services
+
+Infrastructure must implement interfaces defined by Application or Domain where appropriate.
+
+---
+
+# 8. Persistence Layer
+
+DMS.Persistence contains:
+
+- EF Core DbContext
+- Entity configurations
+- Database migrations
+- SQL Server configuration
+- Persistence implementations
+- Seed data
+
+Database-specific code must remain inside Persistence.
+
+---
+
+# 9. Repository Pattern
+
+Do NOT automatically create repositories for every entity.
+
+EF Core already provides DbSet and Unit of Work behavior.
+
+Create a repository only when it provides meaningful value.
+
+Avoid unnecessary interfaces such as:
+
+IUserRepository
+IRoleRepository
+IPermissionRepository
+
+when simple EF Core queries are sufficient.
+
+---
+
+# 10. Shared Layer
+
+DMS.Shared must remain small.
+
+It may contain truly cross-cutting types such as:
+
+- Result types
+- Common primitives
+- Common constants
+- Cross-cutting extensions
+
+Do NOT put business logic into Shared.
+
+Do NOT use Shared as a dumping ground.
+
+---
+
+# 11. Feature-Based Backend
+
+Backend features should be organized by business capability.
+
+Example:
+
+DMS.Application/
+└── Features/
+
+    ├── Authentication/
+    │   ├── Login/
+    │   ├── Logout/
+    │   ├── RefreshToken/
+    │   └── CurrentUser/
+    │
+    ├── Users/
+    │   ├── GetUsers/
+    │   ├── CreateUser/
+    │   ├── UpdateUser/
+    │   └── DeleteUser/
+    │
+    ├── Roles/
+    ├── Permissions/
+    ├── Organization/
+    ├── Navigation/
+    └── Audit/
+
+---
+
+# 12. Frontend Architecture
+
+Frontend uses:
+
+- React
+- TypeScript
+- Vite
+- MUI
+
+Use feature-based architecture.
+
+Expected structure:
+
+dms-web/
+└── src/
+    ├── app/
+    ├── components/
+    ├── layouts/
+    ├── features/
+    ├── services/
+    ├── hooks/
+    ├── stores/
+    ├── routes/
+    ├── types/
+    └── utils/
+
+---
+
+# 13. Frontend Features
+
+Business functionality belongs inside features.
+
+Example:
+
+features/
+├── auth/
+├── users/
+├── roles/
+├── permissions/
+├── organization/
+└── navigation/
+
+Each feature may contain:
+
+- pages
+- components
+- api
+- hooks
+- types
+- schemas
+- utils
+
+Only create folders when actually needed.
+
+---
+
+# 14. Dynamic Menu
+
+The left navigation menu must be dynamic.
+
+The backend determines which menu items the user can access.
+
+The frontend renders the menu returned by the backend.
+
+Conceptual flow:
+
+Login
+    ↓
+Current User
+    ↓
+Roles
+    ↓
+Permissions
+    ↓
+Authorized Menus
+    ↓
+React Layout
+    ↓
+Left Menu
+
+The frontend must NOT hardcode menu access based only on role names.
+
+---
+
+# 15. Permission-Aware UI
+
+The frontend may hide or disable actions based on permissions.
+
+Examples:
+
+USER_VIEW
+USER_ADD
+USER_EDIT
+USER_DELETE
+USER_EXPORT
+
+However:
+
+Frontend permission checking is NOT a security boundary.
+
+Backend authorization is always authoritative.
+
+---
+
+# 16. Future Document Module
+
+Future Document Management should reuse:
+
+- Authentication
+- Authorization
+- Organization
+- Data Scope
+- Audit
+
+Do not implement authentication again inside the Document module.
+
+---
+
+# 17. Future AI Module
+
+Future AI functionality must be separated from the core DMS backend where practical.
+
+Potential architecture:
+
+DMS Backend
+    ↓
+AI Service
+    ↓
+Python / FastAPI
+    ↓
+Ollama
+
+The DMS backend should not directly contain Python or AI implementation details.
+
+---
+
+# 18. No Premature Microservices
+
+Do not split the application into microservices during the initial phase.
+
+Start with a Modular Monolith.
+
+The architecture must allow future extraction of modules if the system eventually requires it.

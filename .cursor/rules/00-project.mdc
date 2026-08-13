@@ -1,0 +1,331 @@
+---
+description: Core project rules for the DMS application. Defines project purpose, technology stack, development principles and current implementation scope.
+globs:
+alwaysApply: true
+---
+
+# DMS - Core Project Rules
+
+## 1. Project Overview
+
+DMS stands for Document Management System.
+
+The application is an enterprise Document Management System designed to support multiple companies.
+
+The system must be designed as a multi-tenant capable application so that the same software can be deployed for multiple companies.
+
+The initial development priority is the Authentication and Authorization foundation.
+
+Future modules will include:
+
+- Document Management
+- File Management
+- Document Workflow
+- Document Approval
+- Document Search
+- OCR
+- AI Document Analysis
+- RAG
+- Reporting
+- Notification
+- Dashboard
+
+The Authentication and Authorization foundation must be reusable by all future modules.
+
+---
+
+## 2. Current Development Phase
+
+The current phase is:
+
+AUTHENTICATION AND AUTHORIZATION FOUNDATION
+
+The current scope includes:
+
+- Company
+- Branch
+- Department
+- Position
+- User
+- Role
+- Permission
+- User Role
+- Role Permission
+- Organization hierarchy
+- Data Scope
+- Authentication
+- Login
+- Logout
+- Password management
+- Session management
+- Refresh token when required
+- Dynamic navigation/menu
+- Audit
+
+Do NOT implement the following modules during this phase:
+
+- Document Management
+- File Management
+- OCR
+- AI
+- Ollama
+- RAG
+- Workflow
+- Reporting
+- Notification
+- Dashboard
+
+unless explicitly requested.
+
+---
+
+## 3. Technology Stack
+
+### Backend
+
+Use:
+
+- .NET 8
+- ASP.NET Core Web API
+- C#
+- Entity Framework Core
+- SQL Server
+
+### Frontend
+
+Use:
+
+- React
+- TypeScript
+- Vite
+- MUI
+
+Preferred supporting libraries:
+
+- TanStack Query
+- Zustand
+- React Hook Form
+- Zod
+
+Do not introduce additional frontend libraries unless there is a clear technical reason.
+
+### Future AI
+
+AI is NOT part of the current implementation phase.
+
+Future AI architecture may include:
+
+- Python
+- FastAPI
+- Ollama
+- OCR
+- Embedding
+- Vector Search
+- RAG
+
+AI components must be loosely coupled with the DMS backend.
+
+---
+
+## 4. Architecture
+
+The backend uses:
+
+- Clean Architecture
+- Modular Monolith
+- Feature-based architecture
+- Dependency Injection
+- Domain-driven design principles where useful
+
+Do NOT implement microservices at the current stage.
+
+Do NOT introduce unnecessary infrastructure such as:
+
+- Kubernetes
+- Kafka
+- RabbitMQ
+- Elasticsearch
+- Redis
+- Service Mesh
+
+unless a future requirement clearly requires them.
+
+Avoid over-engineering.
+
+---
+
+## 5. Multi-Company Design
+
+The system is intended to support multiple companies.
+
+The organization hierarchy is:
+
+Company
+    ↓
+Branch
+    ↓
+Department
+    ↓
+Position
+    ↓
+User
+
+All business modules must be designed so that company and organization boundaries can be respected.
+
+A user must never automatically gain access to another company's data.
+
+Authorization and Data Scope must be enforced by the backend.
+
+---
+
+## 6. Core Principles
+
+Follow these principles:
+
+1. Security first.
+2. Maintainability over cleverness.
+3. Simplicity over unnecessary abstraction.
+4. Explicit code over magic.
+5. Separation of responsibilities.
+6. Low coupling.
+7. High cohesion.
+8. Reusable authentication and authorization.
+9. Database integrity.
+10. Testability.
+11. Extensibility.
+12. Avoid premature optimization.
+
+---
+
+## 7. Module Independence
+
+The DMS application will contain multiple business modules.
+
+Core modules:
+
+- Identity
+- Authorization
+- Organization
+- Navigation
+- Audit
+
+Future modules:
+
+- Documents
+- Workflow
+- Reporting
+- Notification
+- AI
+
+Do not put unrelated business logic into a single large service.
+
+Do not create a global "CommonService" containing unrelated functionality.
+
+---
+
+## 8. Code Generation Rules
+
+Before writing code:
+
+1. Read the relevant Cursor rules.
+2. Inspect the existing project.
+3. Understand the existing architecture.
+4. Identify affected modules.
+5. Identify database changes.
+6. Identify security implications.
+7. Create an implementation plan.
+8. Implement the requested scope.
+9. Build the project.
+10. Run relevant tests.
+11. Review the implementation.
+12. Report the result.
+
+Do not blindly overwrite existing code.
+
+Do not delete existing functionality without explicit approval.
+
+---
+
+## 9. Naming
+
+Use DMS as the root project name.
+
+Expected backend project names:
+
+- DMS.Api
+- DMS.Application
+- DMS.Domain
+- DMS.Infrastructure
+- DMS.Persistence
+- DMS.Shared
+
+Expected solution name:
+
+DMS.sln
+
+Frontend application name:
+
+dms-web
+
+Do not use Enterprise as a namespace, project name or solution name.
+
+---
+
+## 10. Documentation
+
+Important architectural and security decisions must be documented.
+
+Document:
+
+- Architecture decisions
+- Authentication design
+- Authorization design
+- Organization model
+- Data Scope
+- Database design
+- API contracts
+- Important workflows
+
+Do not create unnecessary documentation for trivial code.
+
+---
+
+## 11. Security-Sensitive Requirements
+
+The following changes are security-sensitive:
+
+- Authentication
+- Password
+- Login
+- Logout
+- Token
+- Cookie
+- Role
+- Permission
+- Authorization
+- Data Scope
+- Organization access
+- User status
+- Audit
+
+Security-sensitive changes must follow `05-security.mdc`.
+
+---
+
+## 12. Requirement Ambiguity
+
+Do not invent business requirements.
+
+If an unclear requirement can affect:
+
+- Security
+- Authentication
+- Authorization
+- Database structure
+- Organization hierarchy
+- Data access
+- Public API
+
+ask for clarification before implementing.
+
+For minor implementation details, choose the simplest maintainable solution.

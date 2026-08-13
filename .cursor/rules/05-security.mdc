@@ -1,0 +1,549 @@
+---
+description: Security rules for DMS authentication, authorization, RBAC, permissions, data scope, cookies, tokens, passwords, CSRF, XSS and audit.
+globs: ["src/Backend/**/*.cs", "src/Frontend/dms-web/**/*.ts", "src/Frontend/dms-web/**/*.tsx"]
+alwaysApply: false
+---
+
+# DMS - Security Rules
+
+## 1. Security Priority
+
+Security is a core architectural requirement.
+
+Never sacrifice security for implementation convenience.
+
+When a security-sensitive requirement is ambiguous:
+
+STOP and ask for clarification.
+
+---
+
+# 2. Authentication
+
+Authentication answers:
+
+"Who is the user?"
+
+The DMS authentication system must support:
+
+- Login
+- Logout
+- Current user
+- Password
+- Session
+- Account status
+- Refresh token when required
+
+Authentication must be centralized.
+
+Do not implement authentication separately inside business modules.
+
+---
+
+# 3. Authorization
+
+Authorization answers:
+
+"What is the user allowed to do?"
+
+Authorization must be enforced by the backend.
+
+Frontend authorization is only for UI behavior.
+
+Never trust:
+
+- Hidden buttons
+- Hidden menus
+- Client-side roles
+- Client-side permission checks
+
+as security boundaries.
+
+---
+
+# 4. RBAC
+
+Use Role-Based Access Control.
+
+Model:
+
+User
+    ↓
+UserRole
+    ↓
+Role
+    ↓
+RolePermission
+    ↓
+Permission
+
+A user may have multiple roles.
+
+A role may have multiple permissions.
+
+---
+
+# 5. Permission Model
+
+Initial permission actions:
+
+VIEW
+ADD
+EDIT
+DELETE
+EXPORT
+
+Examples:
+
+USER_VIEW
+USER_ADD
+USER_EDIT
+USER_DELETE
+USER_EXPORT
+
+ROLE_VIEW
+ROLE_ADD
+ROLE_EDIT
+ROLE_DELETE
+ROLE_EXPORT
+
+PERMISSION_VIEW
+PERMISSION_ADD
+PERMISSION_EDIT
+PERMISSION_DELETE
+PERMISSION_EXPORT
+
+Additional actions may be added when required:
+
+APPROVE
+REJECT
+UPLOAD
+DOWNLOAD
+PRINT
+
+Do not create unnecessary permissions.
+
+---
+
+# 6. Permission Codes
+
+Permission codes must be:
+
+- Stable
+- Unique
+- Machine-readable
+- Independent of display language
+
+Never use menu text as permission identifiers.
+
+---
+
+# 7. Data Scope
+
+Permission determines:
+
+WHAT the user can do.
+
+Data Scope determines:
+
+WHICH DATA the user can access.
+
+Initial Data Scope:
+
+ALL
+COMPANY
+BRANCH
+DEPARTMENT
+SELF
+CUSTOM
+
+Example:
+
+DOCUMENT_VIEW + DEPARTMENT
+
+means the user can view documents inside the authorized department scope.
+
+---
+
+# 8. Organization Hierarchy
+
+Organization hierarchy:
+
+Company
+    ↓
+Branch
+    ↓
+Department
+    ↓
+Position
+    ↓
+User
+
+Organization membership and permission are separate concepts.
+
+Being a member of a department does NOT automatically grant permissions.
+
+---
+
+# 9. Multi-Company Security
+
+A user belonging to Company A must not automatically access Company B.
+
+Every protected business operation must consider company scope.
+
+Backend must enforce company boundaries.
+
+Frontend filtering is not sufficient.
+
+Cross-company (system-wide) access requires `User.IsSystemAdmin = true`.
+
+`DataScope.All` on a role permission does **not** by itself grant access to other companies.
+It scopes data *within* the companies the actor is already allowed to access.
+
+Company administrators (e.g. EMS VN admin) use `DataScope.Company` and must remain constrained to `User.CompanyId`.
+
+Shared platform catalogs are **global** (no `CompanyId`):
+
+- Actions
+- Permissions
+- Function Groups
+- Menus / MenuPermissions
+
+Only system administrators may manage those catalogs. Editing them affects every company.
+Company admins customize access via company-scoped Roles and RolePermissions, not by editing the shared menu tree.
+
+---
+
+# 10. Passwords
+
+Never store plain-text passwords.
+
+Never log passwords.
+
+Never return passwords through APIs.
+
+Use a strong, established password hashing implementation.
+
+Do NOT invent a custom hashing algorithm.
+
+Passwords must be hashed, not reversibly encrypted for storage.
+
+---
+
+# 11. Password Policy
+
+The system should support configurable password policies.
+
+Possible rules:
+
+- Minimum length
+- Complexity
+- Failed login limit
+- Account lockout
+- Password history
+- Expiration when required
+
+Do not hardcode business-specific password policies unnecessarily.
+
+---
+
+# 12. Login Protection
+
+Protect login endpoints against abuse.
+
+Consider:
+
+- Failed login tracking
+- Account lockout
+- Rate limiting
+- Suspicious login logging
+
+Do not reveal sensitive account information through login errors.
+
+---
+
+# 13. Account Status
+
+Users should have an explicit account status.
+
+Initial states:
+
+Active
+Inactive
+Locked
+Pending
+
+Inactive and Locked users must not authenticate successfully.
+
+---
+
+# 14. Session Management
+
+Authentication sessions must be revocable.
+
+Sessions may need to be invalidated when:
+
+- User logs out
+- Password changes
+- Password reset occurs
+- Administrator disables the account
+- Security incident occurs
+
+---
+
+# 15. Cookie Authentication
+
+For browser-based authentication, prefer secure HttpOnly cookies where appropriate.
+
+Security-sensitive cookies should use:
+
+HttpOnly
+Secure
+SameSite
+
+Do not store sensitive authentication credentials in localStorage unless explicitly approved by the architecture.
+
+---
+
+# 16. JWT
+
+JWT may be used when required for:
+
+- Mobile applications
+- External clients
+- Service-to-service communication
+
+Do not introduce JWT merely because it is popular.
+
+For browser-only authentication, prefer the simplest secure authentication mechanism appropriate to the architecture.
+
+---
+
+# 17. Refresh Tokens
+
+If refresh tokens are implemented:
+
+- Support expiration.
+- Support revocation.
+- Consider rotation.
+- Do not log refresh tokens.
+- Do not unnecessarily store raw refresh tokens.
+- Associate refresh sessions with the appropriate user/device/session information.
+
+---
+
+# 18. CSRF
+
+If browser authentication uses cookies, protect state-changing operations against CSRF.
+
+Apply appropriate CSRF protection to:
+
+POST
+PUT
+PATCH
+DELETE
+
+Do not disable CSRF protection merely to simplify development.
+
+---
+
+# 19. XSS
+
+Do not render unsanitized user-provided HTML.
+
+Avoid dangerous HTML injection APIs unless absolutely necessary.
+
+Never assume database content is safe.
+
+---
+
+# 20. SQL Injection
+
+Never concatenate user input into SQL.
+
+Use:
+
+- EF Core parameterization
+- Parameterized SQL
+
+Never build SQL using string concatenation with user input.
+
+---
+
+# 21. API Authorization
+
+Every protected API endpoint must enforce authorization.
+
+Example:
+
+DELETE /api/users/{id}
+
+must verify that the authenticated user has:
+
+USER_DELETE
+
+and has appropriate Data Scope.
+
+---
+
+# 22. Data Scope Authorization
+
+Authorization should evaluate:
+
+1. Authentication
+2. Permission
+3. Organization scope
+4. Data Scope
+5. Resource access
+
+Example:
+
+User has:
+
+DOCUMENT_DELETE
+
+but only:
+
+DEPARTMENT
+
+scope.
+
+The user must not delete documents outside the authorized department.
+
+---
+
+# 23. Dynamic Menu
+
+Menu visibility must be based on authorized permissions.
+
+The backend should determine which menu items are available to the current user.
+
+The frontend renders the authorized menu.
+
+Frontend menu filtering is not security enforcement.
+
+---
+
+# 24. Administrator
+
+Do not create hidden security bypasses.
+
+Avoid universal logic such as:
+
+if (user.IsAdmin)
+    return true;
+
+unless explicitly defined as part of the authorization architecture.
+
+Administrator privileges must be explicit and auditable.
+
+---
+
+# 25. Audit
+
+Security-sensitive actions must be auditable.
+
+Examples:
+
+- Login success
+- Login failure
+- Logout
+- Password change
+- Password reset
+- User creation
+- User disable
+- Role assignment
+- Role removal
+- Permission change
+- Security-sensitive access
+
+Audit records must NOT contain:
+
+- Passwords
+- Password hashes
+- Access tokens
+- Refresh tokens
+- Encryption keys
+- API secrets
+
+---
+
+# 26. Logging
+
+Never log:
+
+- Password
+- Password hash
+- Access token
+- Refresh token
+- Secret key
+- Encryption key
+- Database password
+
+Use structured and safe logging.
+
+---
+
+# 27. Frontend Security
+
+Frontend authorization is only a UX mechanism.
+
+The frontend may:
+
+- Hide menus
+- Hide buttons
+- Disable actions
+- Prevent navigation
+
+The backend remains the final authority.
+
+---
+
+# 28. Secure Defaults
+
+New protected APIs must be protected by default.
+
+New permissions must NOT automatically be granted to all users.
+
+New users must NOT automatically receive administrator privileges.
+
+New modules must explicitly define their permissions.
+
+---
+
+# 29. Security Changes
+
+Any change affecting:
+
+- Authentication
+- Passwords
+- Cookies
+- Tokens
+- Roles
+- Permissions
+- Data Scope
+- Organization scope
+- User status
+- Audit
+
+must be treated as a security-sensitive change.
+
+Review carefully before implementation.
+
+---
+
+# 30. Final Security Rule
+
+When choosing between:
+
+Easy
+
+and:
+
+Secure + Maintainable
+
+choose:
+
+Secure + Maintainable
+
+Never implement a security workaround without documenting the reason.

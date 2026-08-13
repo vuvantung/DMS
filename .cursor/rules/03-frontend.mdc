@@ -1,0 +1,308 @@
+---
+description: .NET 8 and ASP.NET Core development rules for the DMS backend.
+globs: ["src/Backend/**/*.cs", "src/Backend/**/*.csproj"]
+alwaysApply: false
+---
+
+# DMS - .NET Development Rules
+
+## 1. Technology
+
+Use:
+
+- .NET 8
+- C#
+- ASP.NET Core Web API
+- Entity Framework Core
+- SQL Server
+- Dependency Injection
+- async/await
+
+Do not introduce another backend framework.
+
+---
+
+# 2. C# Standards
+
+Use modern C# features supported by .NET 8 when they improve readability.
+
+Do not use advanced language features merely to reduce line count.
+
+Readable code is preferred.
+
+---
+
+# 3. Nullable Reference Types
+
+Nullable reference types must be enabled.
+
+Avoid unnecessary null-forgiving operators.
+
+Avoid hiding possible null problems.
+
+Handle null values explicitly.
+
+---
+
+# 4. Async Programming
+
+Use asynchronous APIs for:
+
+- Database operations
+- HTTP operations
+- File operations
+- External service calls
+
+Prefer:
+
+async
+await
+CancellationToken
+
+Avoid:
+
+.Result
+.Wait()
+.GetAwaiter().GetResult()
+
+---
+
+# 5. CancellationToken
+
+Long-running or I/O operations should accept CancellationToken.
+
+Example:
+
+public async Task<Result> ExecuteAsync(
+    Request request,
+    CancellationToken cancellationToken)
+
+Pass the CancellationToken to EF Core and HTTP operations.
+
+---
+
+# 6. Dependency Injection
+
+Use ASP.NET Core Dependency Injection.
+
+Prefer constructor injection.
+
+Avoid Service Locator patterns.
+
+Avoid manually creating infrastructure dependencies inside business logic.
+
+---
+
+# 7. Configuration
+
+Do not hardcode:
+
+- Connection strings
+- JWT secrets
+- Encryption keys
+- API keys
+- Passwords
+- Environment-specific URLs
+
+Use configuration and environment variables.
+
+Production secrets must not be committed to source control.
+
+---
+
+# 8. Controllers
+
+Controllers must be thin.
+
+Bad:
+
+Controller
+    ↓
+Business logic
+    ↓
+Database
+
+Good:
+
+Controller
+    ↓
+Application use case
+    ↓
+Domain
+    ↓
+Persistence / Infrastructure
+
+---
+
+# 9. Validation
+
+Validate incoming requests.
+
+Separate:
+
+- Input validation
+- Business validation
+- Authorization
+
+Do not treat validation as authorization.
+
+---
+
+# 10. Exceptions
+
+Do not use exceptions for normal business flow.
+
+Use centralized exception handling.
+
+Do not expose in production:
+
+- Stack traces
+- SQL errors
+- Connection information
+- Internal implementation details
+
+---
+
+# 11. Logging
+
+Use structured logging.
+
+Log important events such as:
+
+- Login success
+- Login failure
+- Authorization failure
+- Important business operations
+- Unexpected exceptions
+
+Never log:
+
+- Passwords
+- Password hashes
+- Access tokens
+- Refresh tokens
+- Secrets
+- Encryption keys
+
+---
+
+# 12. EF Core
+
+Use Entity Framework Core.
+
+Use separate IEntityTypeConfiguration classes for entity configuration.
+
+Example:
+
+UserConfiguration
+RoleConfiguration
+PermissionConfiguration
+CompanyConfiguration
+
+Avoid huge OnModelCreating methods.
+
+---
+
+# 13. Query Performance
+
+For read-only queries:
+
+Use:
+
+AsNoTracking()
+
+Prefer projection:
+
+Select(...)
+
+Avoid:
+
+SELECT *
+
+Avoid loading unnecessary columns.
+
+Avoid N+1 queries.
+
+Use pagination for large datasets.
+
+---
+
+# 14. API Design
+
+Use RESTful conventions.
+
+Examples:
+
+GET    /api/users
+GET    /api/users/{id}
+POST   /api/users
+PUT    /api/users/{id}
+DELETE /api/users/{id}
+
+Authentication:
+
+POST /api/auth/login
+POST /api/auth/logout
+POST /api/auth/refresh
+GET  /api/auth/me
+
+---
+
+# 15. API Response
+
+Use consistent response structures.
+
+Do not expose database entities directly when doing so creates coupling or security problems.
+
+Use DTOs where appropriate.
+
+---
+
+# 16. Testing
+
+Application and domain logic must be testable.
+
+Unit tests should cover:
+
+- Domain rules
+- Application use cases
+- Permission rules
+- Data Scope rules
+
+Integration tests should cover:
+
+- API
+- Database
+- Authentication
+- Authorization
+
+---
+
+# 17. Code Quality
+
+Prefer:
+
+- Small methods
+- Clear names
+- Single responsibility
+- Explicit dependencies
+- Low coupling
+
+Avoid:
+
+- Giant classes
+- Giant methods
+- God services
+- Magic strings
+- Magic numbers
+- Unnecessary abstraction
+
+---
+
+# 18. Security
+
+Authentication and authorization implementation must follow:
+
+05-security.mdc
+
+Never implement security-sensitive functionality as a temporary workaround.

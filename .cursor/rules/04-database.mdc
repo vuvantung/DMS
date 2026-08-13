@@ -1,0 +1,396 @@
+---
+description: React and TypeScript frontend development rules for the DMS application.
+globs: ["src/Frontend/dms-web/**/*.ts", "src/Frontend/dms-web/**/*.tsx", "src/Frontend/dms-web/**/*.json"]
+alwaysApply: false
+---
+
+# DMS - Frontend Rules
+
+## 1. Technology
+
+Use:
+
+- React
+- TypeScript
+- Vite
+- MUI
+
+Preferred supporting libraries:
+
+- TanStack Query
+- Zustand
+- React Hook Form
+- Zod
+
+Do not introduce another UI framework without an explicit reason.
+
+---
+
+# 2. TypeScript
+
+Use TypeScript strictly.
+
+Avoid:
+
+any
+
+unless there is a documented reason.
+
+Prefer explicit types.
+
+Avoid unnecessary type assertions.
+
+---
+
+# 3. React
+
+Use functional components.
+
+Use React hooks.
+
+Do not use class components.
+
+Keep components focused.
+
+Avoid giant components.
+
+---
+
+# 4. Feature-Based Architecture
+
+Business functionality belongs inside:
+
+src/features/
+
+Example:
+
+features/
+├── auth/
+├── users/
+├── roles/
+├── permissions/
+├── organization/
+└── navigation/
+
+Each feature may contain:
+
+- pages
+- components
+- api
+- hooks
+- types
+- schemas
+
+Only create what is actually needed.
+
+---
+
+# 5. Components
+
+Generic reusable components belong in:
+
+components/
+
+Business-specific components belong inside their feature.
+
+Example:
+
+Generic:
+
+components/DataTable
+
+Business-specific:
+
+features/users/components/UserTable
+
+---
+
+# 6. Server State
+
+Use TanStack Query for server state.
+
+Examples:
+
+- Users
+- Roles
+- Permissions
+- Menus
+- Organization
+- API data
+
+Do not copy all API data into Zustand.
+
+---
+
+# 7. Client State
+
+Use Zustand only for real client-side application state.
+
+Examples:
+
+- Sidebar state
+- UI preferences
+- Temporary UI state
+- Application-level client state
+
+Do not use Zustand as a replacement for TanStack Query.
+
+---
+
+# 8. Forms
+
+Use React Hook Form for non-trivial forms.
+
+Use Zod for validation schemas.
+
+Examples:
+
+- Login
+- User
+- Role
+- Permission
+- Organization
+
+Backend validation remains authoritative.
+
+---
+
+# 9. API Calls
+
+Do not put raw API calls throughout React components.
+
+Prefer:
+
+Component
+    ↓
+Hook
+    ↓
+API service
+    ↓
+DMS API
+
+---
+
+# 10. Authentication
+
+Authentication state must be centralized.
+
+The frontend should obtain the current user from the backend.
+
+Example:
+
+GET /api/auth/me
+
+The frontend may maintain:
+
+- Current user
+- Authentication state
+- Roles
+- Permissions
+- Authorized menu
+
+---
+
+# 11. Authorization
+
+Frontend authorization is only for UX.
+
+The frontend may:
+
+- Hide buttons
+- Hide menus
+- Disable actions
+- Prevent navigation
+
+The backend must enforce authorization.
+
+---
+
+# 12. Dynamic Left Menu
+
+The left menu must be generated from backend authorization data.
+
+Do not hardcode:
+
+if role == "Admin"
+
+as the main menu authorization mechanism.
+
+Preferred flow:
+
+User Login
+    ↓
+Current User
+    ↓
+Permissions
+    ↓
+Authorized Menu
+    ↓
+React Layout
+    ↓
+Left Navigation
+
+---
+
+# 13. Permission Examples
+
+The frontend may check permissions such as:
+
+USER_VIEW
+USER_ADD
+USER_EDIT
+USER_DELETE
+USER_EXPORT
+
+Example:
+
+User has USER_ADD
+
+→ Show Add User button.
+
+User does not have USER_ADD
+
+→ Hide or disable Add User button.
+
+This is only a UX mechanism.
+
+---
+
+# 14. Routing
+
+Keep application routes centralized.
+
+Protected routes require authentication.
+
+Permission-sensitive pages must also be protected by backend authorization.
+
+---
+
+# 15. UI Framework
+
+Use MUI consistently.
+
+Do NOT mix:
+
+- MUI
+- Bootstrap
+- Tailwind
+- Another UI framework
+
+without explicit approval.
+
+---
+
+# 16. Responsive Design
+
+The DMS application is primarily an enterprise desktop application.
+
+Support:
+
+- Desktop
+- Laptop
+- Tablet
+
+Mobile support should be considered but is not the primary target.
+
+---
+
+# 17. Loading and Error States
+
+Handle explicitly:
+
+- Loading
+- Empty
+- Error
+- Success
+
+Do not silently ignore API errors.
+
+---
+
+# 18. Performance
+
+For large datasets use:
+
+- Server-side pagination
+- Server-side filtering
+- Server-side sorting
+- Query caching
+
+Do not load thousands of records unnecessarily.
+
+---
+
+# 19. Security
+
+Never put:
+
+- Database credentials
+- API secrets
+- Private keys
+
+in frontend code.
+
+Never trust frontend authorization.
+
+Never render unsanitized HTML.
+
+---
+
+# 20. Naming
+
+Components:
+
+UserList.tsx
+UserForm.tsx
+
+Hooks:
+
+useAuth.ts
+useUsers.ts
+
+API:
+
+authApi.ts
+usersApi.ts
+
+Types:
+
+auth.types.ts
+user.types.ts
+
+Schemas:
+
+login.schema.ts
+user.schema.ts
+
+---
+
+# 21. UI Consistency
+
+Use consistent:
+
+- Typography
+- Spacing
+- Buttons
+- Dialogs
+- Forms
+- Tables
+- Notifications
+- Layout
+
+Avoid implementing the same pattern differently in every feature.
+
+---
+
+# 22. Do Not Over-Engineer
+
+Do not create unnecessary:
+
+- Hooks
+- Stores
+- Wrapper components
+- Utility classes
+- Abstractions
+
+Start simple and refactor when complexity appears.

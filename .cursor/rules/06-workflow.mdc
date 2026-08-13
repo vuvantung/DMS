@@ -1,0 +1,414 @@
+---
+description: Mandatory development workflow for Cursor Agent when working on the DMS project.
+globs:
+alwaysApply: true
+---
+
+# DMS - Cursor Development Workflow
+
+## 1. General Rule
+
+Do not start coding immediately after receiving a requirement.
+
+First understand:
+
+- Requirement
+- Existing code
+- Architecture
+- Database
+- Security impact
+- Affected modules
+
+---
+
+# 2. Step 1 - Read Rules
+
+Before implementation:
+
+1. Read 00-project.mdc
+2. Read 01-architecture.mdc
+3. Read the relevant technology rule
+4. Read 05-security.mdc for security-sensitive work
+
+Do not ignore project rules.
+
+---
+
+# 3. Step 2 - Inspect Existing Code
+
+Before modifying code:
+
+- Inspect the relevant project.
+- Inspect related classes.
+- Inspect database entities.
+- Inspect existing APIs.
+- Inspect frontend features.
+- Inspect existing tests.
+
+Do not assume the implementation does not already exist.
+
+---
+
+# 4. Step 3 - Analyze
+
+Identify:
+
+- Affected module
+- Affected files
+- Required database changes
+- Required API changes
+- Required frontend changes
+- Security implications
+- Testing requirements
+
+---
+
+# 5. Step 4 - Implementation Plan
+
+Before coding, create a concise plan.
+
+The plan should contain:
+
+### Backend
+
+- Projects
+- Features
+- Services/use cases
+- API endpoints
+
+### Database
+
+- Tables
+- Columns
+- Relationships
+- Indexes
+- Constraints
+- Migration
+
+### Frontend
+
+- Pages
+- Components
+- API
+- Hooks
+- State
+- Routing
+
+### Security
+
+- Authentication
+- Authorization
+- Permission
+- Data Scope
+
+### Testing
+
+- Unit tests
+- Integration tests
+- Frontend tests when applicable
+
+---
+
+# 6. Step 5 - Clarification
+
+Ask for clarification before coding if ambiguity affects:
+
+- Security
+- Authentication
+- Authorization
+- Database structure
+- Organization hierarchy
+- Data Scope
+- Public API
+- Major architecture
+
+Do not ask unnecessary questions about trivial implementation details.
+
+---
+
+# 7. Step 6 - Implement
+
+Implement only the requested scope.
+
+Do not automatically implement future modules.
+
+Do not implement Document Management while working on Authentication.
+
+Do not implement AI while working on Authentication.
+
+Do not refactor unrelated code.
+
+---
+
+# 8. Step 7 - Database
+
+When database changes are required:
+
+1. Update entities.
+2. Update EF configurations.
+3. Create migration.
+4. Review migration.
+5. Check indexes.
+6. Check foreign keys.
+7. Check unique constraints.
+8. Check destructive operations.
+9. Build and test.
+
+---
+
+# 9. Step 8 - Backend
+
+Use the correct architecture:
+
+API
+    ↓
+Application
+    ↓
+Domain
+    ↓
+Infrastructure / Persistence
+
+Do not put business logic into Controllers.
+
+Do not access SQL Server directly from Controllers.
+
+---
+
+# 10. Step 9 - Frontend
+
+Use:
+
+Page
+    ↓
+Feature Component
+    ↓
+Hook
+    ↓
+API Service
+    ↓
+DMS API
+
+Do not put large API implementations directly into components.
+
+---
+
+# 11. Step 10 - Authentication and Authorization
+
+For authentication/authorization changes:
+
+1. Read 05-security.mdc.
+2. Inspect current security implementation.
+3. Review database model.
+4. Review permission model.
+5. Review Data Scope.
+6. Implement.
+7. Test allowed cases.
+8. Test denied cases.
+9. Test cross-company access.
+10. Review security implications.
+
+---
+
+# 12. Step 11 - Build
+
+After implementation:
+
+Build the affected projects.
+
+Do not claim success unless the build actually succeeds.
+
+---
+
+# 13. Step 12 - Test
+
+Run relevant tests.
+
+Backend:
+
+- Build
+- Unit tests
+- Integration tests when applicable
+
+Frontend:
+
+- TypeScript check
+- Build
+- Relevant tests
+
+Do not disable tests just to make the build pass.
+
+---
+
+# 14. Step 13 - Review
+
+Review for:
+
+- Architecture violations
+- Security problems
+- Duplicate code
+- Incorrect dependencies
+- Database issues
+- Performance issues
+- Naming issues
+- Error handling
+- Unnecessary complexity
+
+---
+
+# 15. Step 14 - Report
+
+After implementation report:
+
+## Changed
+
+Files created and modified.
+
+## Backend
+
+APIs and application logic.
+
+## Database
+
+Tables, columns, indexes, constraints and migrations.
+
+## Frontend
+
+Pages, components, routes and permissions.
+
+## Security
+
+Authentication, authorization and Data Scope changes.
+
+## Tests
+
+Actual build/test results.
+
+## Risks
+
+Known limitations or future improvements.
+
+---
+
+# 16. Existing Code
+
+Before modifying existing functionality:
+
+Read it first.
+
+Do not rewrite working code simply because another approach looks better.
+
+Preserve existing behavior unless the requirement explicitly changes it.
+
+---
+
+# 17. No Unrequested Refactoring
+
+Do NOT:
+
+- Rename unrelated classes.
+- Move unrelated files.
+- Replace libraries.
+- Rewrite working modules.
+- Change database structures unnecessarily.
+- Change APIs unnecessarily.
+
+Only make changes required for the task.
+
+---
+
+# 18. No Fake Completion
+
+Never claim:
+
+"Build successful"
+
+unless the build actually succeeded.
+
+Never claim:
+
+"Tests passed"
+
+unless tests actually ran and passed.
+
+Never claim:
+
+"Migration successful"
+
+unless the migration was actually created/applied successfully.
+
+---
+
+# 19. Current Phase Restriction
+
+The current DMS phase is:
+
+AUTHENTICATION + AUTHORIZATION FOUNDATION
+
+Focus on:
+
+- Organization
+- Users
+- Roles
+- Permissions
+- Authentication
+- Authorization
+- Dynamic Menu
+- Data Scope
+- Audit
+
+Do NOT automatically implement:
+
+- Documents
+- Workflow
+- OCR
+- AI
+- Ollama
+- RAG
+- Reporting
+- Notification
+
+---
+
+# 20. Stop After Task
+
+After completing the requested task:
+
+STOP.
+
+Do not automatically start the next module.
+
+Example:
+
+If asked:
+
+"Create the DMS solution structure."
+
+Then only create the solution structure.
+
+Do NOT automatically implement Login.
+
+If asked:
+
+"Implement Login."
+
+Then implement Login.
+
+Do NOT automatically implement Document Management.
+
+Wait for the next instruction.
+
+---
+
+# 21. Final Principle
+
+The objective is not to generate the most code.
+
+The objective is to generate:
+
+- Correct code
+- Secure code
+- Maintainable code
+- Testable code
+- Architecture-compliant code
+
+Prefer a smaller correct implementation over a large speculative implementation.
