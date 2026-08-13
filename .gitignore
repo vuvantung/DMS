@@ -87,3 +87,8 @@ ehthumbs.db
 
 ## Local tooling
 *.DotSettings.user
+
+## Database backups
+backups/
+*.bak
+
